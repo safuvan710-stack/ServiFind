@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import provider_card %}
+{% block title %}Find Services{% endblock %}
+{% block content %}
+<div class="bg-white border-bottom py-4" style="background:linear-gradient(135deg,#eef2ff,#fdf2f8)!important">
+  <div class="container"><div class="section-eyebrow">Marketplace</div><h2 class="mb-0">Find the right professional</h2></div>
+</div>
+<div class="container mt-4">
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <form method="get" class="card border-0 shadow-sm p-3">
+        <h5 class="mb-3 fs-6"><i class="bi bi-funnel text-sf"></i> Filters</h5>
+        <div class="mb-3"><label class="form-label small">Keyword</label>
+          <input name="q" class="form-control" value="{{ args.get('q', '') }}" placeholder="e.g. AC, laptop"></div>
+        <div class="mb-3"><label class="form-label small">Category</label>
+          <select name="category" class="form-select">
+            <option value="">All</option>
+            {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if args.get('category')|string == c.id|string }}>{{ c.name }}</option>{% endfor %}
+          </select></div>
+        <div class="mb-3"><label class="form-label small">City / Area</label>
+          <input name="city" class="form-control" value="{{ args.get('city', '') }}"></div>
+        <div class="mb-3"><label class="form-label small">Max charge (&#8377;)</label>
+          <input name="max_charge" type="number" min="0" class="form-control" value="{{ args.get('max_charge', '') }}"></div>
+        <div class="mb-3"><label class="form-label small">Minimum rating</label>
+          <select name="min_rating" class="form-select">
+            <option value="">Any</option>
+            {% for r in [4, 3, 2] %}<option value="{{ r }}" {{ 'selected' if args.get('min_rating')|string in [r|string, r|string ~ '.0'] }}>{{ r }}+ stars</option>{% endfor %}
+          </select></div>
+        <div class="mb-3"><label class="form-label small">Sort by</label>
+          <select name="sort" class="form-select">
+            {% for v, l in [('rating', 'Top rated'), ('price_low', 'Price: low to high'), ('price_high', 'Price: high to low'), ('experience', 'Most experienced')] %}
+              <option value="{{ v }}" {{ 'selected' if args.get('sort', 'rating') == v }}>{{ l }}</option>{% endfor %}
+          </select></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" name="available" value="1" id="av" {{ 'checked' if args.get('available') }}>
+          <label class="form-check-label small" for="av">Available now only</label></div>
+        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="verified" value="1" id="vf" {{ 'checked' if args.get('verified') }}>
+          <label class="form-check-label small" for="vf">Verified providers only</label></div>
+        <button class="btn btn-sf w-100">Apply filters</button>
+        <a href="{{ url_for('main.services') }}" class="btn btn-link w-100 mt-1">Clear</a>
+      </form>
+    </aside>
+
+    <section class="col-lg-9">
+      <h4 class="mb-3">{{ providers|length }} provider{{ '' if providers|length == 1 else 's' }} found</h4>
+      {% if providers %}
+      <div class="row g-3">
+        {% for p in providers %}<div class="col-md-6">{{ provider_card(p) }}</div>{% endfor %}
+      </div>
+      {% else %}
+      <div class="card border-0 shadow-sm p-5 text-center text-muted">
+        <i class="bi bi-emoji-frown fs-1"></i><p class="mt-2 mb-0">No providers match your filters. Try widening your search.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm p-4">
+        <h4 class="mb-3">Edit service profile</h4>
+        <form method="post">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Business / display name</label>
+              <input name="business_name" class="form-control" value="{{ profile.business_name }}" required></div>
+            <div class="col-md-6"><label class="form-label">Service category</label>
+              <select name="category_id" class="form-select">
+                {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if c.id == profile.category_id }}>{{ c.name }}</option>{% endfor %}
+              </select></div>
+            <div class="col-md-4"><label class="form-label">City</label>
+              <input name="city" class="form-control" value="{{ profile.city }}" required></div>
+            <div class="col-md-4"><label class="form-label">Area</label>
+              <input name="area" class="form-control" value="{{ profile.area or '' }}"></div>
+            <div class="col-md-4"><label class="form-label">Phone</label>
+              <input name="phone" class="form-control" value="{{ profile.user.phone or '' }}"></div>
+            <div class="col-md-4"><label class="form-label">Charge (&#8377;)</label>
+              <input type="number" min="0" step="1" name="charge" class="form-control" value="{{ '%.0f'|format(profile.charge or 0) }}"></div>
+            <div class="col-md-4"><label class="form-label">Charge type</label>
+              <select name="charge_type" class="form-select">
+                {% for t in ['per visit', 'per hour', 'per day', 'per project'] %}
+                  <option {{ 'selected' if profile.charge_type == t }}>{{ t }}</option>{% endfor %}
+              </select></div>
+            <div class="col-md-4"><label class="form-label">Experience (years)</label>
+              <input type="number" min="0" name="experience_years" class="form-control" value="{{ profile.experience_years }}"></div>
+            <div class="col-12"><label class="form-label">About your service</label>
+              <textarea name="description" rows="4" class="form-control">{{ profile.description or '' }}</textarea></div>
+          </div>
+          <button class="btn btn-sf mt-4">Save changes</button>
+          <a href="{{ url_for('provider.dashboard') }}" class="btn btn-link mt-4">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

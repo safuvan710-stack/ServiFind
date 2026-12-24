@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="mb-3">Administrator dashboard</h3>
+  <div class="row g-3 mb-4">
+    {% for label, key, link in [('Customers', 'customers', 'admin.users'), ('Providers', 'providers', 'admin.providers'),
+                                 ('Awaiting verification', 'unverified', 'admin.providers'), ('Total bookings', 'bookings', 'admin.dashboard')] %}
+    <div class="col-6 col-md-3">
+      <a href="{{ url_for(link) }}" class="text-decoration-none text-dark">
+        <div class="card stat-card shadow-sm p-3"><div class="small text-muted">{{ label }}</div>
+          <div class="display-6">{{ stats[key] }}</div></div></a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white"><strong>Recent service requests</strong></div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead class="table-light"><tr><th>#</th><th>Customer</th><th>Provider</th><th>Category</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for b in recent %}
+          <tr><td>{{ b.id }}</td><td>{{ b.customer.name }}</td><td>{{ b.provider.business_name }}</td>
+              <td>{{ b.category.name }}</td><td>{{ b.preferred_date.strftime('%d %b %Y') }}</td><td>{{ status_badge(b.status) }}</td></tr>
+        {% else %}<tr><td colspan="6" class="text-center text-muted py-3">No bookings yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="text-muted small mt-3"><i class="bi bi-info-circle"></i> Demand analytics and charts arrive in Phase 2 together with the Machine Learning modules.</p>
+</div>
+{% endblock %}

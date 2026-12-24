@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stars %}
+{% block title %}{{ provider.business_name }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm p-4">
+        <div class="d-flex gap-3 align-items-center">
+          <div class="avatar" style="width:72px;height:72px;font-size:1.8rem">{{ provider.business_name[0]|upper }}</div>
+          <div>
+            <h3 class="mb-0">{{ provider.business_name }}
+              {% if provider.is_verified %}<i class="bi bi-patch-check-fill text-primary fs-5" title="Verified by admin"></i>{% endif %}</h3>
+            <div class="text-muted"><span class="cat-chip"><i class="bi {{ provider.category.icon }}"></i> {{ provider.category.name }}</span> &middot; <i class="bi bi-geo-alt"></i> {{ provider.area + ', ' if provider.area }}{{ provider.city }}</div>
+            <div>{{ stars(provider.avg_rating) }} <span class="text-muted small">{{ provider.avg_rating or 'No ratings yet' }} ({{ provider.review_count }} reviews)</span></div>
+          </div>
+        </div>
+        <hr>
+        <h6>About</h6>
+        <p class="text-muted">{{ provider.description or 'No description provided.' }}</p>
+      </div>
+
+      <div class="card border-0 shadow-sm p-4 mt-4">
+        <h5>Customer reviews</h5>
+        {% for r in reviews %}
+          <div class="border-bottom py-3">
+            <div class="d-flex justify-content-between">
+              <strong>{{ r.customer.name }}</strong>
+              <span class="small text-muted">{{ r.created_at.strftime('%d %b %Y') }}</span>
+            </div>
+            {{ stars(r.rating) }}
+            <p class="mb-0 mt-1">{{ r.comment or '' }}</p>
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No reviews yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm p-4">
+        <div class="display-6 fw-bold text-sf">&#8377;{{ '%.0f'|format(provider.charge or 0) }}</div>
+        <div class="text-muted mb-3">{{ provider.charge_type }}</div>
+        <ul class="list-unstyled small">
+          <li class="mb-1"><i class="bi bi-briefcase"></i> {{ provider.experience_years }} years of experience</li>
+          <li class="mb-1"><i class="bi bi-circle-fill {{ 'text-success' if provider.is_available else 'text-secondary' }}"></i>
+            {{ 'Available for bookings' if provider.is_available else 'Currently unavailable' }}</li>
+          <li><i class="bi bi-patch-check"></i> {{ 'Verified provider' if provider.is_verified else 'Not yet verified' }}</li>
+        </ul>
+        {% if not current_user %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sf w-100">Login to book</a>
+        {% elif current_user.role == 'customer' %}
+          {% if provider.is_available %}
+            <a href="{{ url_for('customer.book', provider_id=provider.id) }}" class="btn btn-sf w-100">Book this provider</a>
+          {% else %}
+            <button class="btn btn-secondary w-100" disabled>Unavailable</button>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

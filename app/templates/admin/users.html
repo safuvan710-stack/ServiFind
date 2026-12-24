@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Users</h3>
+    <div class="btn-group">
+      <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm {{ 'active' if not role }}">All</a>
+      <a href="{{ url_for('admin.users', role='customer') }}" class="btn btn-outline-secondary btn-sm {{ 'active' if role == 'customer' }}">Customers</a>
+      <a href="{{ url_for('admin.users', role='provider') }}" class="btn btn-outline-secondary btn-sm {{ 'active' if role == 'provider' }}">Providers</a>
+    </div>
+  </div>
+  <div class="card border-0 shadow-sm"><div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light"><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Role</th><th>Joined</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.phone }}</td><td>{{ u.city }}</td>
+          <td><span class="badge bg-light text-dark">{{ u.role }}</span></td>
+          <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="text-center text-muted py-3">No users found.</td></tr>{% endfor %}
+      </tbody>
+    </table></div></div>
+</div>
+{% endblock %}

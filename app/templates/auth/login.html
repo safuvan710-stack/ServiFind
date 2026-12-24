@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container auth-wrap py-4">
+  <div class="row justify-content-center w-100 mx-0">
+    <div class="col-lg-9">
+      <div class="card auth-card"><div class="row g-0">
+        <div class="col-md-5 auth-side d-none d-md-flex flex-column justify-content-center">
+          <h3 class="mb-3">Welcome back!</h3>
+          <p class="opacity-75">Log in to manage your bookings, track requests and discover trusted professionals near you.</p>
+          <ul class="list-unstyled small opacity-75 mb-0">
+            <li class="mb-2"><i class="bi bi-check-circle-fill me-2"></i>Verified service providers</li>
+            <li class="mb-2"><i class="bi bi-check-circle-fill me-2"></i>Transparent ratings and prices</li>
+            <li><i class="bi bi-check-circle-fill me-2"></i>Easy booking and tracking</li>
+          </ul>
+        </div>
+        <div class="col-md-7 p-4 p-md-5 bg-white">
+          <h3 class="mb-1">Login</h3>
+          <p class="text-muted mb-4">Enter your details to continue.</p>
+          <form method="post">
+            <div class="mb-3"><label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" required autofocus></div>
+            <div class="mb-3"><label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" required></div>
+            <button class="btn btn-sf btn-lg w-100">Login</button>
+          </form>
+          <p class="text-center mt-4 mb-0 small">New here? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create an account</a></p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="card auth-card p-4 p-md-5">
+        <h3 class="mb-1 text-center">Create your account</h3>
+        <p class="text-muted text-center mb-4">Join ServiFind AI as a customer or a service provider.</p>
+        <form method="post" novalidate>
+          <div class="btn-group w-100 mb-3" role="group">
+            <input type="radio" class="btn-check" name="role" id="r-customer" value="customer"
+                   {{ 'checked' if form.get('role', 'customer') == 'customer' }}>
+            <label class="btn btn-outline-primary" for="r-customer"><i class="bi bi-person"></i> I need a service</label>
+            <input type="radio" class="btn-check" name="role" id="r-provider" value="provider"
+                   {{ 'checked' if form.get('role') == 'provider' }}>
+            <label class="btn btn-outline-primary" for="r-provider"><i class="bi bi-tools"></i> I offer a service</label>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Full name</label>
+              <input name="name" class="form-control" value="{{ form.get('name', '') }}" required></div>
+            <div class="col-md-6"><label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" value="{{ form.get('email', '') }}" required></div>
+            <div class="col-md-6"><label class="form-label">Phone (10 digits)</label>
+              <input name="phone" class="form-control" maxlength="10" value="{{ form.get('phone', '') }}" required></div>
+            <div class="col-md-6"><label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" minlength="6" required></div>
+            <div class="col-12"><label class="form-label">City</label>
+              <input name="city" class="form-control" value="{{ form.get('city', '') }}" required></div>
+          </div>
+
+          <div id="provider-fields" class="mt-3 border rounded p-3 bg-light" style="display:none">
+            <h6 class="mb-3">Service details</h6>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Business / display name</label>
+                <input name="business_name" class="form-control" value="{{ form.get('business_name', '') }}"></div>
+              <div class="col-md-6"><label class="form-label">Service category</label>
+                <select name="category_id" class="form-select">
+                  <option value="">Select...</option>
+                  {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if form.get('category_id') == c.id|string }}>{{ c.name }}</option>{% endfor %}
+                </select></div>
+              <div class="col-md-6"><label class="form-label">Area / locality</label>
+                <input name="area" class="form-control" value="{{ form.get('area', '') }}"></div>
+              <div class="col-md-3"><label class="form-label">Charge (&#8377;)</label>
+                <input type="number" min="0" name="charge" class="form-control" value="{{ form.get('charge', '') }}"></div>
+              <div class="col-md-3"><label class="form-label">Experience (yrs)</label>
+                <input type="number" min="0" name="experience_years" class="form-control" value="{{ form.get('experience_years', '') }}"></div>
+              <div class="col-12"><label class="form-label">About your service</label>
+                <textarea name="description" rows="3" class="form-control">{{ form.get('description', '') }}</textarea></div>
+            </div>
+          </div>
+
+          <button class="btn btn-sf btn-lg w-100 mt-4">Register</button>
+        </form>
+        <p class="text-center mt-3 mb-0 small">Already registered? <a href="{{ url_for('auth.login') }}">Login</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const box = document.getElementById('provider-fields');
+  function sync() { box.style.display = document.getElementById('r-provider').checked ? 'block' : 'none'; }
+  document.querySelectorAll('input[name=role]').forEach(r => r.addEventListener('change', sync));
+  sync();
+</script>
+{% endblock %}

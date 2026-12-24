@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">My bookings</h3>
+    <a href="{{ url_for('main.services') }}" class="btn btn-sf"><i class="bi bi-plus-lg"></i> New request</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    {% for label, key in [('Pending', 'pending'), ('Accepted', 'accepted'), ('Completed', 'completed'), ('Rejected', 'rejected')] %}
+    <div class="col-6 col-md-3"><div class="card stat-card shadow-sm p-3">
+      <div class="small text-muted">{{ label }}</div><div class="display-6">{{ counts[key] }}</div></div></div>
+    {% endfor %}
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light"><tr>
+          <th>#</th><th>Provider</th><th>Service</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td>{{ b.id }}</td>
+            <td><a href="{{ url_for('main.provider_detail', provider_id=b.provider_id) }}">{{ b.provider.business_name }}</a>
+              <div class="small text-muted">{{ b.provider.user.phone if b.status in ('accepted', 'completed') }}</div></td>
+            <td>{{ b.category.name }}<div class="small text-muted">{{ b.description|truncate(50) }}</div></td>
+            <td>{{ b.preferred_date.strftime('%d %b %Y') }}<div class="small text-muted">{{ b.preferred_time }}</div></td>
+            <td>{{ status_badge(b.status) }}</td>
+            <td>
+              {% if b.status in ('pending', 'accepted') %}
+              <form method="post" action="{{ url_for('customer.cancel', booking_id=b.id) }}" class="d-inline"
+                    onsubmit="return confirm('Cancel this booking?')">
+                <button class="btn btn-outline-danger btn-sm">Cancel</button></form>
+              {% elif b.status == 'completed' and not b.review %}
+              <a href="{{ url_for('customer.review', booking_id=b.id) }}" class="btn btn-warning btn-sm">Rate</a>
+              {% elif b.review %}<span class="small text-muted">Rated {{ b.review.rating }}/5</span>{% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No bookings yet. <a href="{{ url_for('main.services') }}">Find a service</a>.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

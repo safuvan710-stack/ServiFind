@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Verify Providers{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="mb-3">Service providers</h3>
+  <div class="card border-0 shadow-sm"><div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light"><tr><th>ID</th><th>Business</th><th>Owner</th><th>Category</th><th>Location</th><th>Charge</th><th>Rating</th><th>Verification</th><th></th></tr></thead>
+      <tbody>
+      {% for p in providers %}
+        <tr>
+          <td>{{ p.id }}</td>
+          <td><a href="{{ url_for('main.provider_detail', provider_id=p.id) }}">{{ p.business_name }}</a></td>
+          <td>{{ p.user.name }}<div class="small text-muted">{{ p.user.phone }}</div></td>
+          <td>{{ p.category.name }}</td><td>{{ p.city }}</td>
+          <td>&#8377;{{ '%.0f'|format(p.charge or 0) }}</td>
+          <td>{{ p.avg_rating or '-' }} ({{ p.review_count }})</td>
+          <td>{% if p.is_verified %}<span class="badge bg-primary">Verified</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
+          <td><form method="post" action="{{ url_for('admin.verify_provider', provider_id=p.id) }}">
+            <button class="btn btn-sm {{ 'btn-outline-secondary' if p.is_verified else 'btn-success' }}">{{ 'Revoke' if p.is_verified else 'Verify' }}</button></form></td>
+        </tr>
+      {% else %}<tr><td colspan="9" class="text-center text-muted py-3">No providers registered yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div></div>
+</div>
+{% endblock %}
